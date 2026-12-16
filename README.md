@@ -1,6 +1,6 @@
 # localbot-ai
 
-A local, permission-gated AI assistant for security research, secure code review and software engineering.
+A local, permission-gated AI assistant for offensive security research,bug Bounty, penetration testing secure code review and code writing 
 
 **Status: early foundation (0.1.0).** The code paths below are tested offline, using scripted models and a stand-in for the Ollama server. It has **not yet been run against a real model**.
 
