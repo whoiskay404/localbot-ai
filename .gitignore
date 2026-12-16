@@ -1,0 +1,12 @@
+*.gguf
+*.safetensors
+*.bin
+*.pt
+outputs/
+checkpoints/
+.chroma/
+.faiss/
+*.db
+recon-outputs/
+scope-targets/
+*.env
