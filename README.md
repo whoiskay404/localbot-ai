@@ -101,11 +101,4 @@ Store reference payloads by vulnerability class for authorized lab/scope testing
 
 ---
 
-## 7. Complete Setup Guide
 
-### Step 1: Create the Folder Structure & Starter Files
-```bash
-mkdir -p ~/localbot-ai/{config,harnesses,skills,payloads/{xxe,xss,sql,ssrf-auth},knowledge-base/{recon-playbooks,auth-idor-notes,web-vulns,code-review-checklists},training,scripts}
-cd ~/localbot-ai
-
----
