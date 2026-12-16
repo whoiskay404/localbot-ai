@@ -120,3 +120,40 @@ Combine **RAG** for updatable facts with **fine-tuning (Unsloth QLoRA)** for con
 | **Tool-Call & Formatting Drift** | Smaller local models can emit malformed arguments or loop on errors. | Use harnesses with forgiving edit/tool loops, keep tool lists concise, and test 50–100 calls first. |
 | **Hallucinated PoCs or False Positives** | Models can invent convincing-looking payloads or misread auth logic. | Enforce a strict rule: **no finding is real until manually reproduced** against actual responses. |
 | **Autonomous Execution Risk** | Shell access can damage local files or hit unintended targets if unguarded. | Run inside isolated sandboxes/VMs, enforce allowlists/scope checks, and keep human sign-off. |
+
+
+
+
+# LocalBot AI
+
+Local AI engineering, security research, and autonomous agent workflows for **Bug Bounty Hunting**, **Penetration Testing**, **Code Review**, and **Code Writing**.
+
+> **Authorization & Safety Notice:** Only test, scan, or run payloads against targets where you have explicit written permission or valid bug bounty scope. Store test payloads cleanly, keep lab/sandbox isolation strict, and manually verify every finding before reporting.
+
+---
+
+## 1. Repository Architecture (`localbot-ai/`)
+
+```text
+localbot-ai/
+├── README.md                        # Architecture, models, harnesses, hardware & setup guide
+├── .gitignore                       # Ignores large GGUF weights, indexes, and sensitive recon/loot
+├── config/
+│   ├── modelfile.localbot.example   # Custom Ollama / local server settings & system prompt
+│   └── strata-connect-notes.md      # Local endpoint & context settings for harnesses
+├── harnesses/
+│   └── sandbox-policy.md            # Isolation, permissions, and human-approval rules
+├── skills/                          # Modular *.md skill playbooks loaded by agents/prompts
+│   ├── bug-bounty-triage.md
+│   ├── auth-idor-review.md
+│   ├── code-audit-pr.md
+│   └── poc-verification.md
+├── payloads/                        # Categorized test payloads for authorized lab/scope testing
+│   ├── xxe/
+│   ├── xss/
+│   ├── sql/
+│   └── ssrf-auth/
+├── knowledge-base/                  # Personal notes, writeups, and false-positive logs (for RAG)
+├── training/                        # Unsloth / QLoRA dataset schemas & training notes
+└── scripts/
+    └── ingest-notes.py              # Starter script to chunk Markdown notes into JSONL
