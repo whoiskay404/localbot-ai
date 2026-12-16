@@ -1,0 +1,12 @@
+# Deny by default. A tool that is not listed here cannot run.
+# Tier 0 read-only | 1 sandboxed local | 2 authorised target interaction | 3 prohibited
+max_enabled_tier: 0
+tools:
+  list_files:      { tier: 0 }
+  read_file:       { tier: 0 }
+  search_code:     { tier: 0 }
+  static_analysis: { tier: 0 }
+  # Listed so the policy is explicit. No implementation exists for these.
+  run_tests:       { tier: 1 }
+  http_request:    { tier: 2 }
+  shell:           { tier: 3 }

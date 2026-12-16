@@ -1,0 +1,13 @@
+{"id": "eval-call", "code": "x = eval(user_input)\n", "expected_rules": ["PY001"]}
+{"id": "eval-literal", "code": "x = eval('1 + 1')\n", "expected_rules": []}
+{"id": "shell-true", "code": "import subprocess\nsubprocess.run(cmd, shell=True)\n", "expected_rules": ["PY002"]}
+{"id": "shell-list", "code": "import subprocess\nsubprocess.run(['ls', path])\n", "expected_rules": []}
+{"id": "yaml-unsafe", "code": "import yaml\nyaml.load(data)\n", "expected_rules": ["PY003"]}
+{"id": "yaml-safe", "code": "import yaml\nyaml.load(data, Loader=yaml.SafeLoader)\n", "expected_rules": []}
+{"id": "tls-off", "code": "import requests\nrequests.get(url, verify=False)\n", "expected_rules": ["PY004"]}
+{"id": "sql-fstring", "code": "cur.execute(f'SELECT * FROM u WHERE id={uid}')\n", "expected_rules": ["PY005"]}
+{"id": "sql-param", "code": "cur.execute('SELECT * FROM u WHERE id=?', (uid,))\n", "expected_rules": []}
+{"id": "sql-variable", "code": "q = 'SELECT * FROM u WHERE id=' + uid\ncur.execute(q)\n", "expected_rules": ["PY005"]}
+{"id": "secret", "code": "password = 'hunter2hunter2'\n", "expected_rules": ["PY006"]}
+{"id": "weak-hash", "code": "import hashlib\nhashlib.sha1(b)\n", "expected_rules": ["PY007"]}
+{"id": "path-traversal", "code": "open(base + user_path).read()\n", "expected_rules": ["PY-TRAVERSAL"]}

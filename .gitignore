@@ -1,3 +1,45 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+config/scope.yaml
+*.pem
+*.key
+
+# Private knowledge: everything under knowledge/ is ignored unless allowed below
+knowledge/**
+!knowledge/**/
+!knowledge/README.md
+!knowledge/templates/*.md
+!knowledge/*/README.md
+!knowledge/sources/README.md
+
+# Private data and work products
+datasets/private/
+reports/
+engagements/
+private/
+
+# Runtime state (indexes, audit logs), models
+var/
+*.db
+*.sqlite*
+models/
+!src/localbot/models/
+*.gguf
+*.safetensors
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 *.gguf
 *.safetensors
 *.bin
@@ -10,3 +52,4 @@ checkpoints/
 recon-outputs/
 scope-targets/
 *.env
+knowledge-base/

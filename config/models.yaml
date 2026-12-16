@@ -1,0 +1,21 @@
+# Model registry and task routing. Names are Ollama tags; change them to match `ollama list`.
+# Size these to your hardware first (docs/HARDWARE_REQUIREMENTS.md).
+models:
+  general:
+    provider: ollama
+    name: qwen3.8:27b        # confirm this tag in the Ollama library before pulling
+    num_ctx: 32768
+    temperature: 0.2
+  small:
+    provider: ollama
+    name: gpt-oss:20b        # alternative for 16 GB machines
+    num_ctx: 16384
+    temperature: 0.2
+
+routes:                      # keys are skill names
+  default: general
+  code-review: general
+  bug-bounty: general
+  penetration-testing: general
+  software-engineering: general
+  triage: small              # reserved for a planned classification step

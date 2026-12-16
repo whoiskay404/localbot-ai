@@ -1,0 +1,11 @@
+# Tool catalogue (documentation of record; enforcement lives in permissions.yaml).
+implemented:
+  list_files:      { description: List workspace files, module: localbot.tools.readonly }
+  read_file:       { description: Read numbered lines, module: localbot.tools.readonly }
+  search_code:     { description: Text search, module: localbot.tools.readonly }
+  static_analysis: { description: Python AST security checks, module: localbot.tools.analyzer }
+planned:
+  run_tests:       { description: Run tests in a network-less container }
+  semgrep_scan:    { description: Multi-language static analysis }
+  dependency_audit: { description: Known-vulnerability lookup for dependencies }
+  http_request:    { description: Single scoped request with operator approval }

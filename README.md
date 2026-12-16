@@ -1,104 +1,86 @@
-# LocalBot AI
+# localbot-ai
 
-Local AI engineering, offensive security research, and autonomous agent workflows for **Bug Bounty Hunting**, **Penetration Testing**, **Code Review**, and **Code Writing**.
+A local, permission-gated AI assistant for security research, secure code review and software engineering.
 
-> **Authorization & Scope Notice:** Only test, scan, or run payloads against targets where you have explicit written authorization or valid bug bounty program scope. Run autonomous agents inside isolated environments and manually verify every finding before reporting.
+**Status: early foundation (0.1.0).** The code paths below are tested offline, using scripted models and a stand-in for the Ollama server. It has **not yet been run against a real model**.
 
----
+## Vision
+A modular assistant that reasons over your own notes and code, shows its evidence, separates hypotheses from verified findings, and acts only within permissions enforced in code. Models, serving engines, databases and tools should be replaceable.
 
-## 1. Repository Layout
+## Capabilities
 
-~~~text
-localbot-ai/
-├── README.md                        # Complete setup, models, harnesses, hardware & workflow guide
-├── .gitignore                       # Ignores GGUF weights, indexes, and sensitive recon/scope logs
-├── config/
-│   ├── modelfile.localbot.example   # Custom model/server parameters & system instructions
-│   └── harness-endpoints.example    # Local OpenAI-compatible URLs & context limits
-├── harnesses/
-│   └── sandbox-policy.md            # Container/VM isolation, tool permissions & approval gates
-├── skills/                          # Focused *.md playbooks loaded by agents on demand
-│   ├── bug-bounty-triage.md
-│   ├── auth-idor-review.md
-│   ├── code-audit-pr.md
-│   └── poc-verification.md
-├── payloads/                        # Categorized reference payloads for authorized lab/scope testing
-│   ├── xxe/
-│   ├── xss/
-│   ├── sql/
-│   └── ssrf-auth/
-├── knowledge-base/                  # Personal security notes, writeups & false-positive logs (RAG)
-├── training/                        # Unsloth / QLoRA dataset schemas & fine-tuning notes
-└── scripts/
-    └── ingest-notes.py              # Indexes Markdown notes into searchable JSONL chunks
-~~~
+| Implemented | Planned |
+| --- | --- |
+| Local model chat through Ollama | vLLM provider, streaming |
+| Four specialist skills with automatic selection | MCP tools, OpenHands integration |
+| Retrieval from private Markdown notes with citations | Qdrant, reranker, PDF ingestion |
+| Python static security checks (7 rules) | Semgrep, dependency audit, data-flow |
+| Structured findings and report drafts | Patch testing in a sandbox |
+| Read-only tools behind a permission gateway | Approved Tier 1 and Tier 2 tools |
+| Dataset validator, offline evaluation, benchmark script | Model-quality evaluation, fine-tuning |
 
----
+## Architecture
 
-## 2. Core AI & Security Terminology
+```mermaid
+flowchart LR
+  U[You] --> C[CLI] --> W[LangGraph workflow]
+  W --> S[Skill]
+  W --> K[(Notes index)]
+  W --> M[Local model]
+  W --> G[Tool gateway] --> T[Read-only tools]
+  G --> A[(Audit log)]
+```
 
-* **LLM (Large Language Model):** The neural network that predicts tokens, reasons over code, configs, or logs, and decides what text or tool call to emit next.
-* **Agent:** An LLM paired with a loop, state/memory, and tools so it can pursue multi-step tasks (read files, run commands, inspect output, iterate) rather than answering a single prompt.
-* **Harness:** The runtime software running the agent loop—managing tool definitions, shell/file execution, context window packing, compaction, error recovery, and permission gates. The model is the engine; the harness is the execution chassis.
-* **Fine-Tuning (LoRA & QLoRA):** Further training a base model on domain examples (vulnerability patterns, patch diffs, security reports). **LoRA** trains small adapter matrices while keeping base weights frozen; **QLoRA** loads the base model in quantized precision (such as 4-bit) to cut memory requirements during adapter training.
-* **RAG (Retrieval-Augmented Generation):** Chunking and indexing your own notes, checklists, and writeups so relevant passages are retrieved into context at query time instead of relying solely on memorized weights.
-* **Unsloth:** An open-source fine-tuning framework that speeds up LoRA/QLoRA training, lowers VRAM usage, and supports exporting adapters or GGUF weights for local runtimes.
-* **Uncensored vs. Abliterated vs. Unrestricted:**
-  * **Uncensored:** Tuned or trained with minimal refusal behavior on sensitive or dual-use technical topics.
-  * **Abliterated:** A technique that identifies and removes/projects out the "refusal direction" in model activations/weights without full retraining, reducing unnecessary refusals while aiming to preserve base capabilities.
-  * **Unrestricted:** A setup or workflow without external moderation wrappers—though real-world capability still depends on model size, training data, and your harness/sandbox controls.
+## Technology
+Python 3.11+, LangGraph, Pydantic, PyYAML, SQLite FTS5, Ollama.
 
----
+## Model strategy
+Default: Qwen3.8-27B locally, with gpt-oss-20b as a small alternative. GLM-5.3 has the strongest independent cyber results among the open-weight models reviewed, but needs server hardware. Evidence and caveats: [docs/MODELS.md](docs/MODELS.md).
 
-## 3. Model Stack: Roles & Selection
+## Knowledge
+Notes in `knowledge/` are parsed, redacted, chunked and indexed, then cited as `[K1]` with file and line. They are git-ignored by default. See [docs/KNOWLEDGE_AND_RAG.md](docs/KNOWLEDGE_AND_RAG.md).
 
-| Model | Profile & Footprint | Best Use in Workflow | Key Trade-Offs |
-| :--- | :--- | :--- | :--- |
-| **BugTraceAI-CORE-Ultra 27B** | 27B dense model built on a Qwen3.6-27B abliterated/thinking foundation and fine-tuned for offensive security (~15 GB at `Q4_K_S` up to ~21 GB at `Q6_K`) | Deep vulnerability reasoning, exploit chain analysis, Nuclei templates, PoC scripts, and remediation guidance | Needs ~24–32 GB VRAM (or smart GPU+RAM offload) plus room for context |
-| **Qwen3.6-27B** | 27B dense model strong at coding, reasoning, and structured analysis | Code review, PR audits, writing clean code/patches, and serving as a base for custom fine-tuning | Strong general engineering baseline; pair with security skills/checklists |
-| **HIDra-30B-A3B** | Abliterated ~30B Mixture-of-Experts (MoE) model with ~3B active parameters per token (~20 GB at `Q4_K_M`) | Fast tool-calling loops, coding, and security workflows where low active compute speeds token generation | ~20 GB footprint still needs enough VRAM/memory bandwidth + KV cache space |
-| **BugTraceAI-CORE-Pro 12B** | 12B dense BugTraceAI CORE variant with a smaller memory footprint | Fast recon/log triage, initial finding checks, report drafting, and tighter VRAM budgets | Less deep reasoning capacity on complex multi-step bugs than 27B–30B models |
+## Skills
+[Bug bounty](skills/bug-bounty/SKILL.md), [penetration testing](skills/penetration-testing/SKILL.md), [code review](skills/code-review/SKILL.md), [software engineering](skills/software-engineering/SKILL.md).
 
----
+## Installation
+```bash
+git clone https://github.com/whoiskay404/localbot-ai.git
+cd localbot-ai
+python3 -m venv .venv && source .venv/bin/activate    # Windows: .venv\Scripts\activate
+pip install -e ".[dev]"
+pytest
+```
 
-## 4. Agent Harnesses & Local Engines
+## Configuration
+Copy `.env.example` to `.env`. Edit `config/models.yaml` to match `ollama list`. Limits are in `config/agents.yaml`, permissions in `config/permissions.yaml`, retrieval in `config/rag.yaml`.
 
-### Harnesses for Tool Calling & Autonomous Execution
-* **OpenCode:** Coding and terminal agent harness that connects to local OpenAI-compatible servers (`llama.cpp`, Ollama, Strata) for file edits, code search, and shell commands. Configure explicit context limits so session compaction triggers cleanly before overflow.
-* **OpenClaw:** Autonomous agent harness supporting tools, skills, and multi-channel workflows. Always isolate autonomous execution inside a container or VM with tight permission boundaries.
-* **Hermes (Hermes Agent):** Agent harness capable of running against local endpoints with tool calling and multi-step loops. Pair it with a generous context window (such as 32K–64K+ when hardware allows) so tool schemas and outputs do not crowd out instructions.
+## Usage
+These work without a model:
+```bash
+localbot review examples/vulnerable_app.py
+localbot ingest examples/notes
+localbot search "ssrf cloud metadata"
+localbot eval
+```
+This needs Ollama and a pulled model:
+```bash
+localbot ask "How do I check for IDOR using two accounts I own?" --skill bug-bounty
+localbot ask "Review vulnerable_app.py" --skill code-review --workspace examples
+```
+More in [examples/prompts.md](examples/prompts.md) and the [implementation guide](docs/IMPLEMENTATION_GUIDE.md).
 
-### Runtime & Sizing Tools
-* **Strata:** Local inference runtime and CLI (`strata launch`, `strata connect`) designed to run models (including MoE architectures) across GPU plus system RAM/SSD caching while exposing local OpenAI- and Anthropic-compatible endpoints for harnesses like **OpenCode**, **OpenClaw**, and **Hermes**.
-* **LLMfit:** Hardware-aware sizing CLI/TUI (`llmfit system`, `llmfit fit --perfect -n 5`) that inspects your CPU, RAM, and GPU VRAM and recommends fitting models, quantizations, and context lengths before you download large weights.
+## Security model
+Deny by default; only read-only tools exist; no shell; no network tools; non-local model hosts are refused unless you override it. Test only systems you are authorised to test. Details: [docs/SECURITY_ARCHITECTURE.md](docs/SECURITY_ARCHITECTURE.md).
 
----
+## Documentation
+[Architecture](docs/ARCHITECTURE.md) · [Harness](docs/HARNESS.md) · [Training](docs/TRAINING.md) · [Performance](docs/PERFORMANCE.md) · [Hardware](docs/HARDWARE_REQUIREMENTS.md) · [Limitations](docs/LIMITATIONS_AND_ROADMAP.md) · [Glossary](docs/GLOSSARY.md) · [Sources](docs/SOURCES.md) · [Validation report](VALIDATION_REPORT.md)
 
-## 5. Hardware: RTX 5090 (32 GB) vs. 64 GB Combos
+## Roadmap
+Real-model evaluation, then better retrieval and analysis, then sandboxed execution. See [the roadmap](docs/LIMITATIONS_AND_ROADMAP.md).
 
-* **NVIDIA RTX 5090 (32 GB GDDR7):** Provides **32 GB of high-bandwidth VRAM** on a single card. Easily accommodates **BugTraceAI-CORE-Pro 12B**, **BugTraceAI-CORE-Ultra 27B** (`Q4_K_S` ~15 GB or `Q6_K` ~21 GB), or **HIDra-30B-A3B** (`Q4_K_M` ~20 GB) with room left for **32K–64K context** without slow CPU offloading.
-* **64 GB Alternatives (Multi-GPU & System RAM Combos):**
-  * **Dual 24 GB GPUs (48 GB combined VRAM, e.g., 2x RTX 3090) + 64 GB System RAM:** Lets you split layers/tensors across cards (`-ts` in `llama.cpp` or multi-GPU server flags) and run larger quants or models with plenty of headroom. Check PSU wattage, case airflow, and PCIe spacing first.
-  * **12–16 GB GPU + 64 GB System RAM:** Cost-effective entry point using **Strata** or `llama.cpp` offloading for MoE models or smaller dense models, at lower tokens/sec than fitting everything in fast VRAM.
+## Contributing
+See [CONTRIBUTING.md](CONTRIBUTING.md). Report security issues as described in [SECURITY.md](SECURITY.md).
 
----
-
-## 6. Skills (`skills/*.md`) & Payload Folders (`payloads/`)
-
-### Dedicated Skill Files (`skills/*.md`)
-Keep each `*.md` skill focused on one workflow and load only the relevant file per task:
-* `skills/bug-bounty-triage.md` — Scope validation, attack surface mapping, vulnerability hypotheses, impact rating, false-positive checks.
-* `skills/auth-idor-review.md` — Object-level authorization (IDOR/BOLA), privilege escalation, session/token handling, tenant isolation.
-* `skills/code-audit-pr.md` — Diff review rules, injection sinks, unsafe deserialization, auth/crypto flaws, patch verification.
-* `skills/poc-verification.md` — Minimal reproducible PoC steps, clean evidence capture, and concise remediation notes.
-
-### Categorized Payload Folders (`payloads/`)
-Store reference payloads by vulnerability class for authorized lab/scope testing only:
-* `payloads/xxe/` — External entity, parameter entity, and out-of-band XML parser test templates.
-* `payloads/xss/` — Context-aware probes (HTML body, attribute, JavaScript, DOM sinks) and encoding tests.
-* `payloads/sql/` — Error-based, boolean/time-based, and UNION test probes by SQL dialect.
-* `payloads/ssrf-auth/` — Internal/loopback lab probes and authentication/header test cases.
-
----
-
-
+## License
+[MIT](LICENSE), copyright Karabo Kosi. Models and third-party tools have their own licences.

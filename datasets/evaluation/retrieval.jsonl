@@ -1,0 +1,4 @@
+{"query": "IDOR testing with two accounts", "relevant_sources": ["bug-bounty/broken-object-level-authorization.md"]}
+{"query": "webhook reaching cloud metadata", "relevant_sources": ["bug-bounty/server-side-request-forgery.md"]}
+{"query": "parameterised queries", "relevant_sources": ["secure-development/sql-injection.md"]}
+{"query": "where should uploaded files be stored", "relevant_sources": ["secure-development/file-upload.md"]}

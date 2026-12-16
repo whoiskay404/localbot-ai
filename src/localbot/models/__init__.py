@@ -1,0 +1,1 @@
+"""localbot models package."""

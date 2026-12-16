@@ -1,0 +1,5 @@
+# Limits applied by the LangGraph workflow (read by the CLI).
+limits:
+  top_k: 5
+  max_model_calls: 6
+  max_model_errors: 2

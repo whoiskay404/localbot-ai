@@ -1,0 +1,9 @@
+# Copy to config/scope.yaml (git-ignored). Used by localbot.security.scope; no network tool exists yet.
+engagement: example-program
+authorization_reference: "Paste the program policy URL or signed authorisation ID"
+expires: 2027-01-31
+in_scope:
+  - app.example.com
+  - "*.staging.example.com"
+out_of_scope:
+  - admin.staging.example.com
